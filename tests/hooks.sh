@@ -49,14 +49,16 @@ for k in anchor match; do
   [ -s "$T/$k-empty/home/.local/state/time-awareness.log" ] && "${k}_ok" "$k-empty" \
     && ok "$k: empty TIME_AWARENESS_LOG and XDG_STATE_HOME fall back to ~/.local/state" || bad "$k: empty variables: $(why "$k-empty")"
 done
-# 3. a log whose directory part starts with "-": mkdir and dirname must not read it as an option and print help or a
-#    version to stdout (that would corrupt the JSON)
+# 3. a log whose directory part starts with "-": dirname and mkdir must take it as a path. Without "--" both GNU 9.4
+#    and uutils 0.10 dirname reject "--help/time-awareness.log" as an option (rc 1), so mkdir gets "" and the log is
+#    silently never written; stdout must stay exactly the JSON either way.
 for o in --help --version; do
   run "anchor$o" "$A" "" TIME_AWARENESS_LOG="$o/time-awareness.log"
   anchor_ok "anchor$o" && logged "$T/anchor$o/cwd/$o/time-awareness.log" 'SessionStart' \
     && ok "time-anchor with TIME_AWARENESS_LOG=$o/...: one JSON object, log under ./$o" || bad "time-anchor $o: $(why "anchor$o")"
   run "match$o" "$W" "$ASK" TIME_AWARENESS_LOG="$o/time-awareness.log"
-  match_ok "match$o" && ok "time-awareness with TIME_AWARENESS_LOG=$o/...: one JSON object" || bad "time-awareness $o: $(why "match$o")"
+  match_ok "match$o" && logged "$T/match$o/cwd/$o/time-awareness.log" 'UserPromptSubmit MATCH' \
+    && ok "time-awareness with TIME_AWARENESS_LOG=$o/...: one JSON object, log under ./$o" || bad "time-awareness $o: $(why "match$o")"
   run "skip$o" "$W" "$OTHER" TIME_AWARENESS_LOG="$o/time-awareness.log"
   silent "skip$o" && ok "time-awareness skip with TIME_AWARENESS_LOG=$o/...: nothing printed" || bad "time-awareness skip $o: $(why "skip$o")"
 done
