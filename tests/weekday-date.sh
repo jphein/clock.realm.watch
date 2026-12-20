@@ -58,7 +58,7 @@ silent "lowercase thu 12-04 (not a pair to the guard either)" "$(lam 'thu 12-04 
 silent "a weekday inside a word"        "$(lam 'AMon 12-22 and Mondays 12-22.')"
 silent "a weekday alone, a date alone"  "$(lam 'Thursday, and later 12-04.')"
 # --- prose only
-silent "an inline code span"            "$(lam 'The test uses `Mon 12-22` as its wrong pair.')"
+silent "an inline code span"            "$(lam 'The test sends `ask add --due Mon 12-22` as its wrong pair.')"
 silent "a fenced block"                 "$(lam "Output:
 ${F}
 Mon 12-22 Thu 12-04
@@ -70,7 +70,7 @@ flags "a quote elsewhere does not hide a bare pair" "$(lam 'He said "ok" and the
 # --- silent exits
 silent "WEEKDAY_DATE_OK=1"              "$(lam 'Swap night is Thu 12-04.')" WEEKDAY_DATE_OK=1
 flags "WEEKDAY_DATE_OK=0 is no bypass"  "$(lam 'Swap night is Thu 12-04.')" "'Thu 12-04'" WEEKDAY_DATE_OK=0
-silent "another event (PreToolUse is the guard's)" "$(jq -cn '{hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:{command:"raven send x \"Thu 12-04\""}}')"
+silent "another event (PreToolUse is the guard's), even with a transcript" "$(jq -cn --arg p "$T/t1.jsonl" '{hook_event_name:"PreToolUse",tool_name:"Bash",transcript_path:$p,tool_input:{command:"raven send x \"Thu 12-04\""}}')"
 silent "garbage JSON"                   'not json {'
 silent "a JSON array"                   '[1]'
 silent "no stdin"                       ''

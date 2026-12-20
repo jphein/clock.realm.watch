@@ -84,7 +84,7 @@ for line in open(sys.argv[3]):
         print("DIFFERENT %s | %-24s scan=%s guard=%s" % (today, text, mine, theirs))
 sys.exit(1 if bad else 0)
 PY
-PATH="$T:$PATH" python3 -I "$T/cmp.py" "$SCAN" "$G" "$T/fixtures.txt" > "$T/out" 2>&1; rc=$?
+PATH="$T:$PATH" python3 -I -B "$T/cmp.py" "$SCAN" "$G" "$T/fixtures.txt" > "$T/out" 2>&1; rc=$?
 cat "$T/out"
 n=$(grep -c . "$T/fixtures.txt"); d=$(grep -c '^DIFFERENT' "$T/out"); s=$(grep -c '^same' "$T/out")
 if [ "$rc" = 0 ] && [ "$s" = "$n" ]; then echo "weekday-date-drift: $n pairs, all the same verdict"; exit 0; fi
